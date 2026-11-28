@@ -162,5 +162,52 @@ const getMyReservations = async (
     return next(error);
   }
 };
+const getMyReservationById = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = request.user?.userId;
 
-export { createReservation ,getMyReservations};
+    if (!userId) {
+      return next(customError("Please login first", 401));
+    }
+
+    const reservationId = request.params.reservationId;
+
+    if (typeof reservationId !== "string") {
+      return next(customError("Invalid reservation ID", 400));
+    }
+
+    const reservation = await prisma.courseReservation.findFirst({
+      where: {
+        id: reservationId,
+        userId,
+      },
+      include: {
+        course: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            image: true,
+            price: true,
+          },
+        },
+      },
+    });
+
+    if (!reservation) {
+      return next(customError("Reservation not found", 404));
+    }
+
+    return response.status(200).json({
+      reservation,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export { createReservation ,getMyReservations,getMyReservationById};

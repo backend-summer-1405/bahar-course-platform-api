@@ -2,6 +2,7 @@ import { Router } from "express";
 import { checkAuthentication } from "../middleware/checkAuthentication.middleware.js";
 import {
   createReservation,
+  getMyReservationById,
   getMyReservations,
 } from "../controllers/reservations/reservation.controller.js";
 
@@ -18,5 +19,9 @@ reservationRouter.get(
   checkAuthentication,
   getMyReservations,
 );
-
+reservationRouter.get(
+  "/me/:reservationId",
+  checkAuthentication,
+  getMyReservationById,
+);
 export { reservationRouter };
