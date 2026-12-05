@@ -3,35 +3,61 @@ import { Router } from "express";
 import { checkAuthentication } from "../middleware/checkAuthentication.middleware.js";
 
 import {
-  addToFavorites,
-  removeFromFavorites,
-  getMyFavorites,
+  addCourseToFavorites,
+  removeCourseFromFavorites,
+  getMyFavoriteCourses,
+  addNewsToFavorites,
+  removeNewsFromFavorites,
+  getMyFavoriteNews,
 } from "../controllers/favorites/favorite.controller.js";
-import { validateCourseId, validateFavoritePagination } from "../validator/favorite.validator.js";
+import { validateCourseId, validateFavoritePagination, validateNewsId } from "../validator/favorite.validator.js";
 
 
 
 const favoriteRouter = Router();
 
+// Course Favorites
 favoriteRouter.post(
-  "/:courseId",
+  "/courses/:courseId",
   checkAuthentication,
   validateCourseId,
-  addToFavorites,
+  addCourseToFavorites,
 );
 
 favoriteRouter.delete(
-  "/:courseId",
+  "/courses/:courseId",
   checkAuthentication,
   validateCourseId,
-  removeFromFavorites,
+  removeCourseFromFavorites,
 );
 
 favoriteRouter.get(
-  "/me",
+  "/courses/me",
   checkAuthentication,
   validateFavoritePagination,
-  getMyFavorites,
+  getMyFavoriteCourses,
+);
+
+// News Favorites
+favoriteRouter.post(
+  "/news/:newsId",
+  checkAuthentication,
+  validateNewsId,
+  addNewsToFavorites,
+);
+
+favoriteRouter.delete(
+  "/news/:newsId",
+  checkAuthentication,
+  validateNewsId,
+  removeNewsFromFavorites,
+);
+
+favoriteRouter.get(
+  "/news/me",
+  checkAuthentication,
+  validateFavoritePagination,
+  getMyFavoriteNews,
 );
 
 export { favoriteRouter };

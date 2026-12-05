@@ -5,7 +5,7 @@ import { customError } from "../../utils/customError.js";
 import { getPagination } from "../../utils/pagination.js";
 
 // Add course to favorites
-const addToFavorites = async (
+const addCourseToFavorites = async (
   request: Request,
   response: Response,
   next: NextFunction,
@@ -71,7 +71,7 @@ const addToFavorites = async (
 };
 
 // Remove course from favorites
-const removeFromFavorites = async (
+const removeCourseFromFavorites = async (
   request: Request,
   response: Response,
   next: NextFunction,
@@ -119,8 +119,8 @@ const removeFromFavorites = async (
   }
 };
 
-// Get my favorites
-const getMyFavorites = async (
+// Get my favorite courses
+const getMyFavoriteCourses = async (
   request: Request,
   response: Response,
   next: NextFunction,
@@ -144,9 +144,7 @@ const getMyFavorites = async (
         where,
         skip,
         take,
-        orderBy: {
-          createdAt: "desc",
-        },
+        orderBy: { createdAt: "desc" },
         include: {
           course: {
             select: {
@@ -176,8 +174,166 @@ const getMyFavorites = async (
   }
 };
 
+// Add news to favorites
+const addNewsToFavorites = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = request.user?.userId;
+
+    if (!userId) {
+      return next(customError("Please login first", 401));
+    }
+
+    const newsId = request.params.newsId;
+
+    if (typeof newsId !== "string") {
+      return next(customError("Invalid news ID", 400));
+    }
+
+    const news = await prisma.news.findUnique({
+      where: { id: newsId },
+      select: {
+        id: true,
+      },
+    });
+
+    if (!news) {
+      return next(customError("News not found", 404));
+    }
+
+    const existingFavorite = await prisma.newsFavorite.findUnique({
+      where: {
+        userId_newsId: {
+          userId,
+          newsId,
+        },
+      },
+    });
+
+    if (existingFavorite) {
+      return next(
+        customError("This news is already in your favorites", 409),
+      );
+    }
+
+    const favorite = await prisma.newsFavorite.create({
+      data: {
+        userId,
+        newsId,
+      },
+    });
+
+    return response.status(201).json({
+      message: "News added to favorites successfully",
+      favorite,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Remove news from favorites
+const removeNewsFromFavorites = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = request.user?.userId;
+
+    if (!userId) {
+      return next(customError("Please login first", 401));
+    }
+
+    const newsId = request.params.newsId;
+
+    if (typeof newsId !== "string") {
+      return next(customError("Invalid news ID", 400));
+    }
+
+    const favorite = await prisma.newsFavorite.findUnique({
+      where: {
+        userId_newsId: {
+          userId,
+          newsId,
+        },
+      },
+    });
+
+    if (!favorite) {
+      return next(customError("Favorite not found", 404));
+    }
+
+    await prisma.newsFavorite.delete({
+      where: {
+        userId_newsId: {
+          userId,
+          newsId,
+        },
+      },
+    });
+
+    return response.status(200).json({
+      message: "News removed from favorites successfully",
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// Get my favorite news
+const getMyFavoriteNews = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = request.user?.userId;
+
+    if (!userId) {
+      return next(customError("Please login first", 401));
+    }
+
+    const { page, limit, skip, take } = getPagination({
+      page: request.query.page,
+      limit: request.query.limit,
+    });
+
+    const where = { userId };
+
+    const [favorites, total] = await Promise.all([
+      prisma.newsFavorite.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        include: {
+          news: true,
+        },
+      }),
+      prisma.newsFavorite.count({ where }),
+    ]);
+
+    return response.status(200).json({
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+      favorites,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export {
-  addToFavorites,
-  removeFromFavorites,
-  getMyFavorites,
+  addCourseToFavorites,
+  removeCourseFromFavorites,
+  getMyFavoriteCourses,
+  addNewsToFavorites,
+  removeNewsFromFavorites,
+  getMyFavoriteNews,
 };

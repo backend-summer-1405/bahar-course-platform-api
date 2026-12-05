@@ -26,6 +26,7 @@ model User {
   courseReservations   CourseReservation[] @relation("ReservationUser")
   reviewedReservations CourseReservation[] @relation("ReservationReviewer")
   courseFavorites      CourseFavorite[]
+  newsFavorites NewsFavorite[]
 }
 
 model UserRole {

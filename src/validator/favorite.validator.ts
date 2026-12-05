@@ -27,6 +27,14 @@ const validateCourseId = [
   handleValidationErrors,
 ];
 
+const validateNewsId = [
+  param("newsId")
+    .isUUID()
+    .withMessage("Invalid news ID"),
+
+  handleValidationErrors,
+];
+
 const validateFavoritePagination = [
   query("page")
     .optional()
@@ -43,5 +51,6 @@ const validateFavoritePagination = [
 
 export {
   validateCourseId,
+  validateNewsId,
   validateFavoritePagination,
 };
