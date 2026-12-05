@@ -8,6 +8,8 @@ import { courseRouter } from "./routes/course.routes.js";
 import { newsRouter } from "./routes/news.routes.js";
 import { teachersRouter } from "./routes/teachers.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
+import { reservationRouter } from "./routes/reservation.routes.js";
+import { favoriteRouter } from "./routes/favorite.routes.js";
 
 const app = express()
 
@@ -25,5 +27,7 @@ app.use("/api/courses", courseRouter);
 app.use("/api/news", newsRouter);
 app.use("/api/teachers", teachersRouter);
 app.use("/api/categories", categoryRoutes);
+app.use("/api/reservations", reservationRouter);
+app.use("/api/favorites", favoriteRouter);
 app.use(errorMiddleware);
 export  {app}

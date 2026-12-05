@@ -9,19 +9,24 @@ model User {
 
   verificationCodes VerificationCode[]
   profile           Profile?
-  courses           Course[] @relation("CourseTeacher")
-  news              News[]   @relation("NewsAuthor")
+  courses           Course[]           @relation("CourseTeacher")
+  news              News[]             @relation("NewsAuthor")
 
-  courseRatings     CourseRating[]
-  courseReactions   CourseReaction[]
-  courseComments    CourseComment[]
-  newsComments      NewsComment[]
+  courseRatings   CourseRating[]
+  courseReactions CourseReaction[]
+  courseComments  CourseComment[]
+  newsComments    NewsComment[]
 
   courseCommentReactions CourseCommentReaction[]
   newsCommentReactions   NewsCommentReaction[]
 
   newsRatings   NewsRating[]
   newsReactions NewsReaction[]
+
+  courseReservations   CourseReservation[] @relation("ReservationUser")
+  reviewedReservations CourseReservation[] @relation("ReservationReviewer")
+  courseFavorites      CourseFavorite[]
+  newsFavorites NewsFavorite[]
 }
 
 model UserRole {
