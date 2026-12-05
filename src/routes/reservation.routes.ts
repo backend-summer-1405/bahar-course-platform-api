@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { checkAuthentication } from "../middleware/checkAuthentication.middleware.js";
 import {
+  cancelMyReservation,
   createReservation,
   getMyReservationById,
   getMyReservations,
@@ -23,5 +24,10 @@ reservationRouter.get(
   "/me/:reservationId",
   checkAuthentication,
   getMyReservationById,
+);
+reservationRouter.patch(
+  "/me/:reservationId/cancel",
+  checkAuthentication,
+  cancelMyReservation,
 );
 export { reservationRouter };

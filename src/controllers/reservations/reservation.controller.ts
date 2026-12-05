@@ -61,7 +61,17 @@ const createReservation = async (
         ),
       );
     }
+    const paidReservation = await prisma.courseReservation.findFirst({
+      where: {
+        userId,
+        courseId,
+        status: "PAID",
+      },
+    });
 
+    if (paidReservation) {
+      return next(customError("You have already purchased this course", 409));
+    }
     const reservation = await prisma.courseReservation.create({
       data: {
         userId,
@@ -210,4 +220,62 @@ const getMyReservationById = async (
   }
 };
 
-export { createReservation ,getMyReservations,getMyReservationById};
+const cancelMyReservation = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = request.user?.userId;
+
+    if (!userId) {
+      return next(customError("Please login first", 401));
+    }
+
+    const reservationId = request.params.reservationId;
+
+    if (typeof reservationId !== "string") {
+      return next(customError("Invalid reservation ID", 400));
+    }
+
+    const reservation = await prisma.courseReservation.findFirst({
+      where: {
+        id: reservationId,
+        userId,
+      },
+    });
+
+    if (!reservation) {
+      return next(customError("Reservation not found", 404));
+    }
+
+    if (reservation.status !== "PENDING") {
+      return next(
+        customError("Only pending reservations can be cancelled", 400),
+      );
+    }
+
+    const updatedReservation = await prisma.courseReservation.update({
+      where: {
+        id: reservationId,
+      },
+      data: {
+        status: "CANCELLED",
+      },
+    });
+
+    return response.status(200).json({
+      message: "Reservation cancelled successfully",
+      reservation: updatedReservation,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export {
+  createReservation,
+  getMyReservations,
+  getMyReservationById,
+  cancelMyReservation,
+};
