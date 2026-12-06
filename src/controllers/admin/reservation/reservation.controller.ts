@@ -56,11 +56,16 @@ const getAllReservations = async (
           user: {
             select: {
               id: true,
-              firstName: true,
-              lastName: true,
               email: true,
+              profile: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                },
+              },
             },
           },
+
           course: {
             select: {
               id: true,
