@@ -3,13 +3,13 @@ import { authRouter } from "./routes/auth.route.js";
 import { errorMiddleware } from "./middleware/error.middleware.js";
 import { profileRouter } from "./routes/profile.router.js";
 import path from "node:path";
-import { adminRouter } from "./routes/admin.router.js";
 import { courseRouter } from "./routes/course.routes.js";
 import { newsRouter } from "./routes/news.routes.js";
 import { teachersRouter } from "./routes/teachers.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import { reservationRouter } from "./routes/reservation.routes.js";
 import { favoriteRouter } from "./routes/favorite.routes.js";
+import { adminUsersRouter } from "./routes/admin/users.router.js";
 
 const app = express()
 
@@ -22,7 +22,7 @@ app.use(
 
 app.use("/api/auth", authRouter);
 app.use("/api/profile", profileRouter);
-app.use("/api/admin", adminRouter);
+app.use("/api/admin", adminUsersRouter);
 app.use("/api/courses", courseRouter);
 app.use("/api/news", newsRouter);
 app.use("/api/teachers", teachersRouter);
