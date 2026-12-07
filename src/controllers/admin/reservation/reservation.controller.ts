@@ -161,7 +161,69 @@ const getReservationById = async (
   }
 };
 
+const approveReservation = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const adminId = request.user?.userId;
+
+    if (!adminId) {
+      return next(customError("Please login first", 401));
+    }
+
+    const reservationId = request.params.reservationId;
+
+    if (typeof reservationId !== "string") {
+      return next(customError("Invalid reservation ID", 400));
+    }
+
+    const reservation = await prisma.courseReservation.findUnique({
+      where: {
+        id: reservationId,
+      },
+    });
+
+    if (!reservation) {
+      return next(customError("Reservation not found", 404));
+    }
+
+    if (reservation.status !== "PENDING") {
+      return next(
+        customError("Only pending reservations can be approved", 400),
+      );
+    }
+
+    const now = new Date();
+
+    const paymentDeadline = new Date(
+      now.getTime() + 48 * 60 * 60 * 1000,
+    );
+
+    const updatedReservation = await prisma.courseReservation.update({
+      where: {
+        id: reservationId,
+      },
+      data: {
+        status: "AWAITING_PAYMENT",
+        reviewedAt: now,
+        reviewedById: adminId,
+        paymentDeadline,
+      },
+    });
+
+    return response.status(200).json({
+      message: "Reservation approved successfully",
+      reservation: updatedReservation,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export {
   getAllReservations,
   getReservationById,
+  approveReservation
 };
