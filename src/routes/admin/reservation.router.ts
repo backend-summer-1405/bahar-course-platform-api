@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { checkAuthentication } from "../../middleware/checkAuthentication.middleware.js";
 import { checkAuthorization } from "../../middleware/checkAuthorization.middleware.js";
-import { getAllReservations } from "../../controllers/admin/reservation/reservation.controller.js";
+import { getAllReservations, getReservationById } from "../../controllers/admin/reservation/reservation.controller.js";
 
 const adminReservationRouter = Router();
 
@@ -12,5 +12,10 @@ adminReservationRouter.get(
   checkAuthorization("ADMIN"),
   getAllReservations,
 );
-
+adminReservationRouter.get(
+  "/:reservationId",
+  checkAuthentication,
+  checkAuthorization("ADMIN"),
+  getReservationById,
+);
 export { adminReservationRouter };

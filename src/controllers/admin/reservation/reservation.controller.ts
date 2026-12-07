@@ -92,4 +92,76 @@ const getAllReservations = async (
     return next(error);
   }
 };
-export { getAllReservations };
+
+const getReservationById = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const reservationId = request.params.reservationId;
+
+    if (typeof reservationId !== "string") {
+      return next(customError("Invalid reservation ID", 400));
+    }
+
+    const reservation = await prisma.courseReservation.findUnique({
+      where: {
+        id: reservationId,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+                address: true,
+                birthDate: true,
+              },
+            },
+          },
+        },
+        course: {
+          select: {
+            id: true,
+            title: true,
+            slug: true,
+            description: true,
+            image: true,
+            price: true,
+          },
+        },
+        reviewedBy: {
+          select: {
+            id: true,
+            email: true,
+            profile: {
+              select: {
+                firstName: true,
+                lastName: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!reservation) {
+      return next(customError("Reservation not found", 404));
+    }
+
+    return response.status(200).json({
+      reservation,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export {
+  getAllReservations,
+  getReservationById,
+};
