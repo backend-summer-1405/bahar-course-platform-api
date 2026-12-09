@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { checkAuthentication } from "../../middleware/checkAuthentication.middleware.js";
 import { checkAuthorization } from "../../middleware/checkAuthorization.middleware.js";
-import { approveReservation, getAllReservations, getReservationById } from "../../controllers/admin/reservation/reservation.controller.js";
+import { approveReservation, getAllReservations, getReservationById, rejectReservation } from "../../controllers/admin/reservation/reservation.controller.js";
 
 const adminReservationRouter = Router();
 
@@ -23,5 +23,11 @@ adminReservationRouter.patch(
   checkAuthentication,
   checkAuthorization("ADMIN"),
   approveReservation,
+);
+adminReservationRouter.patch(
+  "/:reservationId/reject",
+  checkAuthentication,
+  checkAuthorization("ADMIN"),
+  rejectReservation,
 );
 export { adminReservationRouter };

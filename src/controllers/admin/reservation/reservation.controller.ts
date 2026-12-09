@@ -222,8 +222,75 @@ const approveReservation = async (
   }
 };
 
+const rejectReservation = async (
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) => {
+  try {
+    const adminId = request.user?.userId;
+
+    if (!adminId) {
+      return next(customError("Please login first", 401));
+    }
+
+    const reservationId = request.params.reservationId;
+
+    if (typeof reservationId !== "string") {
+      return next(customError("Invalid reservation ID", 400));
+    }
+
+    const { rejectionReason } = request.body;
+
+    if (
+      typeof rejectionReason !== "string" ||
+      !rejectionReason.trim()
+    ) {
+      return next(
+        customError("Rejection reason is required", 400),
+      );
+    }
+
+    const reservation = await prisma.courseReservation.findUnique({
+      where: {
+        id: reservationId,
+      },
+    });
+
+    if (!reservation) {
+      return next(customError("Reservation not found", 404));
+    }
+
+    if (reservation.status !== "PENDING") {
+      return next(
+        customError("Only pending reservations can be rejected", 400),
+      );
+    }
+
+    const updatedReservation = await prisma.courseReservation.update({
+      where: {
+        id: reservationId,
+      },
+      data: {
+        status: "REJECTED",
+        rejectionReason: rejectionReason.trim(),
+        reviewedAt: new Date(),
+        reviewedById: adminId,
+      },
+    });
+
+    return response.status(200).json({
+      message: "Reservation rejected successfully",
+      reservation: updatedReservation,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export {
   getAllReservations,
   getReservationById,
-  approveReservation
+  approveReservation,
+  rejectReservation,
 };
