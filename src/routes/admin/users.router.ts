@@ -12,31 +12,33 @@ import { updateUserProfile } from "../../controllers/admin/user/update-user-prof
 const adminUsersRouter = Router();
 
 adminUsersRouter.get(
-  "/users",
+  "/",
   checkAuthentication,
   checkAuthorization("ADMIN"),
   getUsers,
 );
 
 adminUsersRouter.patch(
-  "/users/:userId/roles",
+  "/:userId/roles",
   checkAuthentication,
   checkAuthorization("ADMIN"),
   changeRole,
 );
 
 adminUsersRouter.delete(
-  "/users/:userId/roles/:role",
+  "/:userId/roles/:role",
   checkAuthentication,
   checkAuthorization("ADMIN"),
   removeRole,
 );
+
 adminUsersRouter.patch(
-  "/users/:userId",
+  "/:userId",
   checkAuthentication,
   checkAuthorization("ADMIN"),
   updateUserProfileValidator,
   validate,
   updateUserProfile,
 );
+
 export { adminUsersRouter };

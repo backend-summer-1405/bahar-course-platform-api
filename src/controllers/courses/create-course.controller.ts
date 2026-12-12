@@ -1,3 +1,4 @@
+
 import type { Request, Response, NextFunction } from "express";
 import { unlink } from "node:fs/promises";
 import { prisma } from "../../utils/prisma.js";
@@ -18,9 +19,14 @@ const createCourse = async (
     if (!userId) {
       return next(customError("Please login first", 401));
     }
+
     const isAdmin = request.user?.roles?.includes("ADMIN");
 
-    const { title, description, price, categoryIds, teacherId } = request.body;
+    const { title, description, price, teacherId } = request.body;
+
+    const categoryIds: string[] = request.body.categoryIds
+      ? JSON.parse(request.body.categoryIds)
+      : [];
 
     let courseTeacherId = userId;
 
@@ -70,10 +76,10 @@ const createCourse = async (
         price: String(price),
         image: imageUrl,
         teacherId: courseTeacherId,
-        ...(categoryIds?.length
+        ...(categoryIds.length
           ? {
               categories: {
-                connect: categoryIds.map((id: string) => ({ id })),
+                connect: categoryIds.map((id) => ({ id })),
               },
             }
           : {}),
