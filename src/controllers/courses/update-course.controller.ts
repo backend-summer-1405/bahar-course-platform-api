@@ -1,3 +1,4 @@
+
 import type { Request, Response, NextFunction } from "express";
 import { unlink } from "node:fs/promises";
 import { prisma } from "../../utils/prisma.js";
@@ -41,7 +42,12 @@ const updateCourse = async (
       );
     }
 
-    const { title, description, price, categoryIds } = request.body;
+    const { title, description, price } = request.body;
+
+    const categoryIds: string[] | undefined =
+      request.body.categoryIds !== undefined
+        ? JSON.parse(request.body.categoryIds)
+        : undefined;
 
     const data: {
       title?: string;
@@ -69,7 +75,7 @@ const updateCourse = async (
 
     if (categoryIds !== undefined) {
       data.categories = {
-        set: categoryIds.map((id: string) => ({ id })),
+        set: categoryIds.map((id) => ({ id })),
       };
     }
 

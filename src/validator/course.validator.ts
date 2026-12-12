@@ -1,6 +1,31 @@
 
 import { body } from "express-validator";
 
+const categoryIdsValidator = (value: string) => {
+  let ids;
+
+  try {
+    ids = JSON.parse(value);
+  } catch {
+    throw new Error("Category IDs must be a valid JSON array");
+  }
+
+  const uuidRegex =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  if (
+    !Array.isArray(ids) ||
+    !ids.every(
+      (id: unknown) =>
+        typeof id === "string" && uuidRegex.test(id),
+    )
+  ) {
+    throw new Error("Category IDs must be an array of valid UUIDs");
+  }
+
+  return true;
+};
+
 const createCourseValidator = [
   body("title")
     .trim()
@@ -36,16 +61,13 @@ const createCourseValidator = [
 
   body("categoryIds")
     .optional()
-    .isArray()
-    .withMessage("Category IDs must be an array"),
+    .custom(categoryIdsValidator),
 
-  body("categoryIds.*")
+  body("teacherId")
     .optional()
     .isUUID()
-    .withMessage("Each category ID must be a valid UUID"),
+    .withMessage("Teacher ID must be a valid UUID"),
 ];
-
-
 
 const updateCourseValidator = [
   body("title")
@@ -68,19 +90,13 @@ const updateCourseValidator = [
       if (!/^\d+(\.\d{1,2})?$/.test(String(value))) {
         throw new Error("Price can have at most 2 decimal places");
       }
+
       return true;
     }),
 
   body("categoryIds")
     .optional()
-    .isArray()
-    .withMessage("Category IDs must be an array"),
-
-  body("categoryIds.*")
-    .optional()
-    .isUUID()
-    .withMessage("Each category ID must be a valid UUID"),
+    .custom(categoryIdsValidator),
 ];
 
-
-export { createCourseValidator,updateCourseValidator };
+export { createCourseValidator, updateCourseValidator };
