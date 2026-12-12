@@ -1,7 +1,8 @@
 
 import type { Request, Response, NextFunction } from "express";
-import { prisma } from "../../utils/prisma.js";
-import { customError } from "../../utils/customError.js";
+import { customError } from "../../../utils/customError.js";
+import { prisma } from "../../../utils/prisma.js";
+
 
 const allowedRoles = ["USER", "TEACHER", "ADMIN", "STUDENT"] as const;
 

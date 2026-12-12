@@ -1,8 +1,9 @@
 
 import type { Request, Response, NextFunction } from "express";
-import { prisma } from "../../utils/prisma.js";
-import { customError } from "../../utils/customError.js";
-import { getPagination } from "../../utils/pagination.js";
+import { getPagination } from "../../../utils/pagination.js";
+import { customError } from "../../../utils/customError.js";
+import { prisma } from "../../../utils/prisma.js";
+
 
 const getUsers = async (
   request: Request,

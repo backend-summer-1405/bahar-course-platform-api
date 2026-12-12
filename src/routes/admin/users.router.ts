@@ -2,12 +2,12 @@
 import { Router } from "express";
 import { checkAuthentication } from "../../middleware/checkAuthentication.middleware.js";
 import { checkAuthorization } from "../../middleware/checkAuthorization.middleware.js";
-import { getUsers } from "../../controllers/admin/get-users.controller.js";
-import { changeRole } from "../../controllers/admin/change-role.controller.js";
-import { removeRole } from "../../controllers/admin/remove-role.controller.js";
 import { updateUserProfileValidator } from "../../validator/profile.validator.js";
 import { validate } from "../../middleware/validate.middleware.js";
-import { updateUserProfile } from "../../controllers/admin/update-user-profile.controller.js";
+import { getUsers } from "../../controllers/admin/user/get-users.controller.js";
+import { changeRole } from "../../controllers/admin/user/change-role.controller.js";
+import { removeRole } from "../../controllers/admin/user/remove-role.controller.js";
+import { updateUserProfile } from "../../controllers/admin/user/update-user-profile.controller.js";
 
 const adminUsersRouter = Router();
 
