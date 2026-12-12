@@ -1,4 +1,3 @@
-
 import type { Request, Response, NextFunction } from "express";
 import { unlink } from "node:fs/promises";
 import { prisma } from "../../utils/prisma.js";
@@ -19,8 +18,38 @@ const createCourse = async (
     if (!userId) {
       return next(customError("Please login first", 401));
     }
+    const isAdmin = request.user?.roles?.includes("ADMIN");
 
-    const { title, description, price, categoryIds } = request.body;
+    const { title, description, price, categoryIds, teacherId } = request.body;
+
+    let courseTeacherId = userId;
+
+    if (isAdmin) {
+      if (typeof teacherId !== "string") {
+        return next(customError("Please select a teacher", 400));
+      }
+
+      const teacher = await prisma.user.findFirst({
+        where: {
+          id: teacherId,
+          userRoles: {
+            some: {
+              role: "TEACHER",
+            },
+          },
+        },
+      });
+
+      if (!teacher) {
+        return next(customError("Selected user is not a teacher", 400));
+      }
+
+      courseTeacherId = teacherId;
+    } else if (teacherId !== undefined) {
+      return next(
+        customError("Teachers cannot assign courses to other teachers", 403),
+      );
+    }
 
     let imageUrl: string | null = null;
 
@@ -40,7 +69,7 @@ const createCourse = async (
         description,
         price: String(price),
         image: imageUrl,
-        teacherId: userId,
+        teacherId: courseTeacherId,
         ...(categoryIds?.length
           ? {
               categories: {

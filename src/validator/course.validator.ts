@@ -1,4 +1,3 @@
-
 import { body } from "express-validator";
 
 const createCourseValidator = [
@@ -43,9 +42,12 @@ const createCourseValidator = [
     .optional()
     .isUUID()
     .withMessage("Each category ID must be a valid UUID"),
+
+  body("teacherId")
+    .optional()
+    .isUUID()
+    .withMessage("Teacher ID must be a valid UUID"),
 ];
-
-
 
 const updateCourseValidator = [
   body("title")
@@ -82,5 +84,4 @@ const updateCourseValidator = [
     .withMessage("Each category ID must be a valid UUID"),
 ];
 
-
-export { createCourseValidator,updateCourseValidator };
+export { createCourseValidator, updateCourseValidator };
