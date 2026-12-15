@@ -14,3 +14,12 @@ enum ReactionType {
   LIKE
   DISLIKE
 }
+
+enum ReservationStatus {
+  PENDING
+  AWAITING_PAYMENT
+  REJECTED
+  PAID
+  EXPIRED
+  CANCELLED
+}

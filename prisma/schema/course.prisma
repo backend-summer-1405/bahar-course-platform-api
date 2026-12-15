@@ -1,11 +1,5 @@
-enum ReservationStatus {
-  PENDING
-  AWAITING_PAYMENT
-  REJECTED
-  PAID
-  EXPIRED
-  CANCELLED
-}
+
+
 
 model Course {
   id          String  @id @default(uuid())
@@ -24,9 +18,10 @@ model Course {
   ratings      CourseRating[]
   reactions    CourseReaction[]
   reservations CourseReservation[]
-  createdAt    DateTime            @default(now())
-  updatedAt    DateTime            @updatedAt
-  favorites CourseFavorite[]
+  favorites    CourseFavorite[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model CourseReservation {
@@ -49,6 +44,8 @@ model CourseReservation {
   reviewedById String?
   reviewedBy   User?   @relation("ReservationReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
 
+  payments Payment[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -67,4 +64,29 @@ model CourseFavorite {
 
   @@unique([userId, courseId])
   @@index([userId])
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model Payment {
+  id     String        @id @default(uuid())
+  amount Decimal
+  status PaymentStatus @default(PENDING)
+
+  authority String? @unique
+  refId     String? @unique
+
+  gateway String @default("ZARINPAL")
+
+  reservationId String
+  reservation   CourseReservation @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([reservationId])
 }
