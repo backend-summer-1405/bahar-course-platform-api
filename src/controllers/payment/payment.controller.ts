@@ -2,7 +2,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { customError } from "../../utils/customError.js";
 import { prisma } from "../../utils/prisma.js";
-import { getPaymentUrl, requestPayment } from "../../services/payment/payment.service.js";
+import { getPaymentUrl, requestPayment, verifyPayment } from "../../services/payment/payment.service.js";
 
 
 export const startPayment = async (
@@ -82,6 +82,105 @@ if (typeof reservationId !== "string") {
     return response.status(200).json({
       message: "Payment request created successfully",
       paymentUrl: getPaymentUrl(paymentResponse.data.authority),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const verifyPaymentCallback = async (
+  request: Request,
+  response: Response,
+  next: NextFunction
+) => {
+  try {
+    const authority = request.query.Authority;
+    const status = request.query.Status;
+
+    if (
+      typeof authority !== "string" ||
+      typeof status !== "string"
+    ) {
+      return next(customError("Invalid payment callback", 400));
+    }
+
+    const payment = await prisma.payment.findUnique({
+      where: { authority },
+      include: {
+        reservation: true,
+      },
+    });
+
+    if (!payment) {
+      return next(customError("Payment not found", 404));
+    }
+
+    // جلوگیری از پردازش مجدد پرداخت موفق
+    if (payment.status === "SUCCESS") {
+      return response.status(200).json({
+        message: "Payment was already verified",
+        refId: payment.refId,
+      });
+    }
+
+    // کاربر پرداخت را لغو کرده است
+    if (status !== "OK") {
+      await prisma.payment.update({
+        where: { id: payment.id },
+        data: { status: "FAILED" },
+      });
+
+      return response.status(200).json({
+        message: "Payment was cancelled or unsuccessful",
+      });
+    }
+
+    const verification = await verifyPayment(
+      Number(payment.amount),
+      authority
+    );
+
+    const verificationCode = verification.data.code;
+
+    if (verificationCode !== 100 && verificationCode !== 101) {
+      await prisma.payment.update({
+        where: { id: payment.id },
+        data: { status: "FAILED" },
+      });
+
+      return response.status(400).json({
+        message:
+          verification.errors?.[0]?.message ||
+          "Payment verification failed",
+        code: verificationCode,
+      });
+    }
+
+    const refId = verification.data.ref_id;
+
+    await prisma.$transaction(async (tx) => {
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: {
+          status: "SUCCESS",
+          ...(refId !== undefined && {
+            refId: String(refId),
+          }),
+        },
+      });
+
+      await tx.courseReservation.update({
+        where: { id: payment.reservationId },
+        data: {
+          status: "PAID",
+        },
+      });
+    });
+
+    return response.status(200).json({
+      message: "Payment verified successfully",
+      refId,
     });
   } catch (error) {
     next(error);
