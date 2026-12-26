@@ -1,0 +1,25 @@
+enum Role {
+  USER
+  TEACHER
+  ADMIN
+  STUDENT
+}
+
+enum VerificationCodeType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum ReactionType {
+  LIKE
+  DISLIKE
+}
+
+enum ReservationStatus {
+  PENDING
+  AWAITING_PAYMENT
+  REJECTED
+  PAID
+  EXPIRED
+  CANCELLED
+}

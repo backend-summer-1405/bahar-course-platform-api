@@ -1,0 +1,29 @@
+model News {
+  id      String @id @default(uuid())
+  title   String
+  slug    String @unique
+  content String
+
+  authorId String
+  author   User   @relation("NewsAuthor", fields: [authorId], references: [id])
+
+  comments  NewsComment[]
+  ratings   NewsRating[]
+  reactions NewsReaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  favorites NewsFavorite[]
+}
+model NewsFavorite {
+  id        String   @id @default(uuid())
+  userId    String
+  newsId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  news News @relation(fields: [newsId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, newsId])
+  @@index([userId])
+}
