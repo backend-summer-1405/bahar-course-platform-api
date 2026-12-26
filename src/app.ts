@@ -10,6 +10,7 @@ import categoryRoutes from "./routes/category.routes.js";
 import { reservationRouter } from "./routes/reservation.routes.js";
 import { favoriteRouter } from "./routes/favorite.routes.js";
 import { adminRouter } from "./routes/admin/index.js";
+import paymentRouter from "./routes/payment.routes.js";
 
 const app = express();
 
@@ -26,5 +27,6 @@ app.use("/api/teachers", teachersRouter);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/reservations", reservationRouter);
 app.use("/api/favorites", favoriteRouter);
+app.use("/api/payments", paymentRouter);
 app.use(errorMiddleware);
 export { app };
